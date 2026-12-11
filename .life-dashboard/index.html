@@ -174,7 +174,7 @@ form.add input[type=text]{flex:1 1 180px}
 .grow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
 .track{position:relative;height:28px;background:var(--soft);border-radius:8px}
 .track b{position:absolute;top:0;bottom:0;border-radius:8px;font:500 13px/28px "DM Sans",sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.track .exam{background:var(--wine);color:#fff}.track .trip{background:var(--matcha);color:#fff}.track .cls{background:#8fb6e3;color:#13243a}.track .job{background:linear-gradient(90deg,#e0b43a 70%,rgb(224 180 58/.25));color:#3a2a00}
+.track .exam{background:var(--wine);color:#fff}.track .trip{background:var(--matcha);color:#fff}.track .cls{background:#8fb6e3;color:#13243a}.track .job{background:#e0b43a;color:#3a2a00}
 .months{position:relative;height:18px}.months span{position:absolute;font-size:13px;color:var(--mute);transform:translateX(-2px)}
 .now{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);border-radius:2px}
 .next{list-style:none;margin:0;padding:0}
@@ -349,7 +349,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
    <div><h3>Courses and how they're graded</h3><div id="courses"></div></div>
    <div><h3>Key dates</h3><ol class="next" id="keydates"></ol></div>
   </div>
-  <p class="src">Internship at Van Geloven (digital marketing) runs Monday to Thursday from 1 Feb, so Friday is your one weekday without it.</p>
+  <p class="src">Internship at Van Geloven (digital marketing): Monday to Thursday, 08:00–16:00, from 1 Feb to 30 Jun. Friday is your one free weekday, and the semester exams (31 May – 13 Jun) fall while you're still working there.</p>
  </section>
 
  <section class="card" id="notes">
@@ -403,13 +403,13 @@ const EV=[
 ['2027-04-26','','TiU closed','hol'],['2027-04-27','',"King's Day: TiU closed",'hol'],['2027-05-05','','Liberation Day: TiU closed','hol'],['2027-05-06','','Ascension Day: TiU closed','hol'],['2027-05-07','','TiU closed','hol'],['2027-05-17','','Whit Monday: TiU closed','hol']
 ];
 const SPANS=[['2026-12-20','2027-01-13','In Madrid','trip'],['2026-12-07','2026-12-20','TiU exam weeks','hol'],['2027-01-04','2027-01-24','TiU resit weeks','hol'],['2027-03-22','2027-04-04','TiU block 3 exams','hol'],['2027-05-31','2027-06-13','TiU exam weeks','hol'],['2027-06-21','2027-07-11','TiU resit weeks','hol'],['2027-07-12','2027-08-22','Summer break','hol'],['2026-12-28','2027-01-03','TiU closed','hol'],['2027-01-16','2027-01-23','Beau in Bologna','me']];
-const JOB='2027-02-01',JOB_END='2027-07-09';
+const JOB='2027-02-01',JOB_END='2027-06-30';
 const calFor=s=>{const dw=parse(s).getDay();const l=SPANS.filter(r=>s>=r[0]&&s<=r[1]).map(r=>({t:'',title:r[2],type:r[3],sp:1,st:r[0]}));
- if(s>=JOB&&s<=JOB_END&&dw>=1&&dw<=4)l.push({t:'',title:'Internship · Van Geloven',type:'job',sp:1,st:JOB});
+ if(s>=JOB&&s<=JOB_END&&dw>=1&&dw<=4)l.push({t:'08:00',title:'Van Geloven · 08:00–16:00',type:'job',sp:1,st:JOB});
  return l.concat(EV.filter(e=>e[0]===s).map(e=>({t:e[1],title:e[2],type:e[3]}))).sort((a,b)=>(a.t||'').localeCompare(b.t||''))};
-const KEYS=[['2026-12-20','Fly to Madrid'],['2027-01-13','Back from Madrid'],['2027-01-25','Semester 2 starts'],['2027-02-01','First day at Van Geloven'],['2027-03-22','Block 3 exams begin'],['2027-05-31','Semester exams begin'],['2027-06-21','Resits begin'],['2027-07-12','Summer break']];
+const KEYS=[['2026-12-20','Fly to Madrid'],['2027-01-13','Back from Madrid'],['2027-01-25','Semester 2 starts'],['2027-02-01','First day at Van Geloven'],['2027-06-30','Last day at Van Geloven'],['2027-03-22','Block 3 exams begin'],['2027-05-31','Semester exams begin'],['2027-06-21','Resits begin'],['2027-07-12','Summer break']];
 const G0='2026-12-01',G1='2027-07-18';
-const GANTT=[['Exams',[['2026-12-07','2026-12-18',''],['2027-03-22','2027-04-04',''],['2027-05-31','2027-06-13','']],'exam'],['Resits',[['2027-01-04','2027-01-24',''],['2027-06-21','2027-07-11','']],'exam'],['Madrid',[['2026-12-20','2027-01-13','']],'trip'],['Classes',[['2027-01-25','2027-05-16','Teaching']],'cls'],['Internship',[['2027-02-01','2027-07-18','Van Geloven, Mon–Thu']],'job']];
+const GANTT=[['Exams',[['2026-12-07','2026-12-18',''],['2027-03-22','2027-04-04',''],['2027-05-31','2027-06-13','']],'exam'],['Resits',[['2027-01-04','2027-01-24',''],['2027-06-21','2027-07-11','']],'exam'],['Madrid',[['2026-12-20','2027-01-13','']],'trip'],['Classes',[['2027-01-25','2027-05-16','Teaching']],'cls'],['Internship',[['2027-02-01','2027-06-30','Van Geloven, Mon–Thu 08–16']],'job']];
 const COURSES=[['Thesis',12,[['Thesis',100]]],['IB and economics',6,[['Assignment',30],['Exam',70]]],['Global ethics',6,[['Assignment',30],['Exam',70]]],['Global corporate law',3,[['Midterm',25],['Final',75]]],['Strategic management',3,[['Exam',60],['Essay',10],['Simulation',30]]]];
 const SEMDATES=[['2027-01-25','Semester 2 and block 3 start'],['2027-02-08','Schakelweek. Carnaval: TiU closes at 18:30 on 8 and 9 Feb'],['2027-03-22','Block 3 exams, until 4 Apr'],['2027-03-26','Good Friday and Easter Monday (29 Mar): TiU closed'],['2027-04-05','Block 4 starts'],['2027-04-26',"TiU closed 26 Apr and King's Day 27 Apr"],['2027-05-05','TiU closed 5 to 7 May'],['2027-05-17','Whit Monday: TiU closed'],['2027-05-31','Semester exams, until 13 Jun'],['2027-06-21','Resits, until 11 Jul'],['2027-07-12','Summer break']];
 const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
