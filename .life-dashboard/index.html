@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life dashboard</title>
-<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Has a calendar with day, week, month and year views, five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a sunny illustrated header and a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
+<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Has a calendar with day, week, month and year views, five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Patrick+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -45,7 +45,8 @@ nav svg{width:20px;height:20px;flex:none}
 .foot{margin-top:auto;font:italic 17px/1.3 Fraunces,Georgia,serif;opacity:.85;padding-left:10px}
 .foot small{display:block;font:13px "DM Sans",sans-serif;font-style:normal;opacity:.75;margin-top:6px}
 main{padding:clamp(16px,3vw,40px);display:grid;gap:20px;align-content:start}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border-radius:28px;overflow:hidden;min-height:340px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);background:var(--card);border-radius:28px;overflow:hidden}
+.hero .intent{max-width:560px}
 .hero .txt{padding:clamp(22px,4vw,48px);display:grid;gap:14px}
 .date{color:var(--mute);font-size:15px}
 .hero h1{font-size:clamp(36px,5vw,52px)}
@@ -275,34 +276,6 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
     <label for="intent">Today's one thing</label>
     <input id="intent" type="text" placeholder="Do one thing well…" autocomplete="off">
    </form>
-  </div>
-  <div class="art" aria-hidden="true">
-   <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
-    <defs>
-     <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6e3"/><stop offset="1" stop-color="#dcebf8"/></linearGradient>
-     <linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecd4"/><stop offset="1" stop-color="#e8d9b4"/></linearGradient>
-     <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d9a3e"/><stop offset="1" stop-color="#a5c160"/></linearGradient>
-     <clipPath id="arch"><path d="M40 320V150A150 150 0 0 1 340 150V320z"/></clipPath>
-    </defs>
-    <rect width="400" height="320" style="fill:var(--card)"/>
-    <g clip-path="url(#arch)">
-     <rect width="400" height="320" fill="url(#sk)"/>
-     <circle cx="270" cy="92" r="30" fill="#fff6cf"/>
-     <circle cx="270" cy="92" r="48" fill="#fff6cf" opacity=".35"/>
-     <g fill="#fff" opacity=".9"><ellipse cx="110" cy="120" rx="46" ry="16"/><ellipse cx="140" cy="108" rx="30" ry="18"/><ellipse cx="300" cy="170" rx="40" ry="12"/></g>
-     <path d="M40 230q80-30 160-8t160-6v110H40z" fill="#a9b07f" opacity=".75"/>
-    </g>
-    <rect x="0" y="252" width="400" height="68" fill="url(#tb)"/>
-    <path d="M60 252h300" stroke="#e1cf9f" stroke-width="2"/>
-    <g transform="translate(200 262) scale(1.7) translate(-281 -264)">
-    <ellipse cx="282" cy="266" rx="40" ry="7" fill="#d8c494" opacity=".7"/>
-    <path d="M258 214h46l-5 50h-36z" fill="#e9f0df" opacity=".85"/>
-    <path d="M262 226h38l-4 36h-30z" fill="url(#gl)"/>
-    <g fill="#c8dc96" opacity=".8"><rect x="268" y="232" width="9" height="8" rx="2"/><rect x="282" y="240" width="9" height="8" rx="2"/><rect x="272" y="248" width="8" height="7" rx="2"/></g>
-    <path d="M292 214l14-44" stroke="#dfe8cf" stroke-width="5" stroke-linecap="round"/>
-    <path d="M258 214h46" stroke="#fff" stroke-width="3"/>
-    </g>
-   </svg>
   </div>
  </section>
 
