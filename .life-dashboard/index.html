@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life dashboard</title>
-<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a focus timer, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Has a calendar with day, week, month and year views, five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a sunny illustrated header and a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
+<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Has a calendar with day, week, month and year views, five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a sunny illustrated header and a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Patrick+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--matcha);outline-offset:2px}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh;max-width:1400px;margin:0 auto}
-aside{background:var(--side) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M0 60c20-30 40 30 60 0s40 30 60 0'/%3E%3Cpath d='M30 45c-6-10 4-18 10-10M90 75c6 10-4 18-10 10M60 60c0-14 8-22 16-22'/%3E%3C/g%3E%3Cg fill='%23f3dc8c' fill-opacity='.22'%3E%3Ccircle cx='60' cy='60' r='4'/%3E%3Ccircle cx='15' cy='20' r='3'/%3E%3Ccircle cx='100' cy='105' r='3'/%3E%3C/g%3E%3Cg fill='%23eab9b3' fill-opacity='.22'%3E%3Ccircle cx='40' cy='95' r='3.5'/%3E%3Ccircle cx='95' cy='25' r='3.5'/%3E%3Ccircle cx='76' cy='38' r='2.5'/%3E%3C/g%3E%3C/svg%3E");color:var(--sideink);padding:32px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;align-self:start}
+aside{background:var(--side);color:var(--sideink);padding:32px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;align-self:start}
 .logo{display:flex;align-items:center;gap:10px;font:500 26px Fraunces,Georgia,serif;padding-left:10px}
 nav{display:flex;flex-direction:column;gap:4px}
 nav a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;padding:11px 14px;border-radius:14px;opacity:.82;min-height:44px}
@@ -194,7 +194,8 @@ form.add input[type=text]{flex:1 1 180px}
 .parts span{min-width:max-content;border-radius:8px;padding:5px 9px;font-size:13px;background:var(--matchasoft)}
 .parts .p1{background:var(--buttersoft)}.parts .p2{background:var(--sky)}
 .src{font-size:13px;color:var(--mute);margin:0}
-#week{grid-column:1/-1}
+#week,#grateful{grid-column:1/-1}
+#gratPast{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:20px}
 #week .head{gap:12px}
 .ev div.c-task,.it.c-task,.dchip.c-task{background:var(--soft)}
 .it.c-cls,.dchip.c-cls{background:var(--sky)}.it.c-exam,.dchip.c-exam{background:light-dark(#f6dde1,#45212a);color:var(--wine);font-weight:600}.it.c-me,.dchip.c-me{background:var(--buttersoft)}.it.c-hol,.dchip.c-hol{background:var(--soft)}.it.c-trip,.dchip.c-trip{background:var(--matchasoft)}.it.c-job,.dchip.c-job{background:light-dark(#f7e3a6,#4a3f1c)}
@@ -256,8 +257,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   <a href="#today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Today</a>
   <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Plan</a>
   <a href="#week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</a>
-  <a href="#focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Focus</a>
-  <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20c0-6 0-9 5-12M12 20c0-4-1-7-6-9M12 14c2-.5 4-2 5-6-3 0-5 2-5 6zM12 15c-2-1-4-1-6-4 3-.5 5 1 6 4z"/></svg>Habits</a>
+  <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Habits</a>
   <a href="#semester"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5"/></svg>Semester</a>
   <a href="#notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Notes</a>
  </nav>
@@ -339,25 +339,15 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
    </form>
   </section>
 
-  <section class="card" id="focus">
-   <div class="head">
-    <h2>Focus</h2>
-    <div class="modes" id="modes">
-     <button data-m="focus" class="on">Pomodoro</button><button data-m="short">Short</button><button data-m="long">Long</button>
-    </div>
-   </div>
-   <div class="timer">
-    <div class="ring">
-     <svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="88"/><circle class="fg" id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
-     <div><b id="clock">25:00</b><span id="clockLabel">Focus time</span></div>
-    </div>
-    <div class="ctl">
-     <button class="play" id="play" aria-label="Start"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
-     <button class="ib" id="skip" aria-label="Skip to next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5l10 7-10 7zM18 5v14"/></svg></button>
-     <button class="ib" id="reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
-    </div>
-   </div>
-   <div class="fnote"><span id="focusOn">Do one thing well.</span><b id="rounds">0 / 4</b></div>
+  <section class="card" id="habits">
+   <div class="head"><h2>Habits</h2><span class="nav2" id="habitWeek"></span></div>
+   <div class="habit-top"><span class="big" id="habitPct">0%</span><span class="meta" id="habitTxt">of this week's habits done</span><div class="bar"><i id="habitBar" style="width:0"></i></div></div>
+   <div id="habitList"></div>
+   <form class="add" id="habitForm">
+    <input id="habitName" type="text" placeholder="New habit…" autocomplete="off" aria-label="New habit">
+    <button class="btn alt">Add habit</button>
+   </form>
+   <div class="water" id="water"></div>
   </section>
 
   <section class="card" id="week">
@@ -371,17 +361,6 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
     </div>
    </div>
    <div id="calBody"></div>
-  </section>
-
-  <section class="card" id="habits">
-   <div class="head"><h2>Habits</h2><span class="nav2" id="habitWeek"></span></div>
-   <div class="habit-top"><span class="big" id="habitPct">0%</span><span class="meta" id="habitTxt">of this week's habits done</span><div class="bar"><i id="habitBar" style="width:0"></i></div></div>
-   <div id="habitList"></div>
-   <form class="add" id="habitForm">
-    <input id="habitName" type="text" placeholder="New habit…" autocomplete="off" aria-label="New habit">
-    <button class="btn alt">Add habit</button>
-   </form>
-   <div class="water" id="water"></div>
   </section>
 
   <section class="card grat" id="grateful">
@@ -507,7 +486,7 @@ function renderHero(){
  $('greet').textContent=h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  $('dateLine').textContent=n.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const ts=all('task').filter(o=>o.date===t),done=ts.filter(o=>o.done).length;
- const hs=all('habit'),hd=hs.filter(o=>(o.done||[]).includes(t)).length;
+ const hs=habits(),hd=hs.filter(o=>(o.done||[]).includes(t)).length;
  const parts=[];
  parts.push(ts.length?`<b>${done} of ${ts.length}</b> tasks done`:'No tasks yet today');
  if(hs.length)parts.push(hd===hs.length?'<b>all habits</b> done':`<b>${hs.length-hd}</b> habit${hs.length-hd===1?'':'s'} to go`);
@@ -516,7 +495,6 @@ function renderHero(){
  $('summary').innerHTML=parts.join(' · ')+'.';
  const it=items['intent-'+t];
  if(document.activeElement!==$('intent'))$('intent').value=it?it.text:'';
- $('focusOn').textContent=it&&it.text?it.text:'Do one thing well.';
 }
 
 function renderTasks(){
@@ -594,10 +572,6 @@ function renderNotes(){
  $('goals').innerHTML=gs.map(o=>`<li class="goal${o.done?' done':''}" data-id="${esc(o.id)}"><button class="chk" data-a="gtog" aria-label="Toggle goal"><span style="border-color:#8fb6e3;${o.done?'background:#8fb6e3':''}"></span></button><span class="t">${esc(o.title)}</span><button class="ib" data-a="gdel" aria-label="Remove goal">${x}</button></li>`).join('');
 }
 
-function renderFocus(){
- const r=all('focus').find(o=>o.date===today());
- $('rounds').textContent=(r?.n||0)+' / 4';
-}
 
 function renderPlan(){
  const t=today(),tot=days(G0,G1),pc=s=>Math.max(0,Math.min(100,days(G0,s)/tot*100));
@@ -618,7 +592,7 @@ function renderSemester(){
  const t=today();
  $('keydates').innerHTML=SEMDATES.map(([d,l])=>`<li${d<t?' style="opacity:.5"':''}><b>${short(d)}</b><span>${esc(l)}</span></li>`).join('');
 }
-function render(){renderPlan();renderSemester();renderHero();renderTasks();renderCal();renderHabits();renderNotes();renderFocus();$('remind').textContent=REMIND[remindI]}
+function render(){renderPlan();renderSemester();renderHero();renderTasks();renderCal();renderHabits();renderNotes();$('remind').textContent=REMIND[remindI]}
 
 /* ---------- events ---------- */
 $('intentForm').onsubmit=e=>{e.preventDefault();$('intent').blur()};
@@ -648,30 +622,12 @@ $('goals').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const o
 $('nextRemind').onclick=()=>{remindI=(remindI+1)%REMIND.length;$('remind').textContent=REMIND[remindI]};
 const navLinks=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
-['today','plan','focus','week','habits','semester','notes'].forEach(id=>io.observe($(id)));
-
-/* ---------- focus timer ---------- */
-const MODES={focus:[25,'Focus time'],short:[5,'Short break'],long:[15,'Long break']};
-let mode='focus',left=25*60,endAt=0,tick=null,actx=null;
-const C=552.9;
-function draw(){const tot=MODES[mode][0]*60,m=Math.floor(left/60),s=left%60;$('clock').textContent=pad(m)+':'+pad(s);$('clockLabel').textContent=MODES[mode][1];$('arc').style.strokeDashoffset=C*(1-left/tot);document.title=tick?pad(m)+':'+pad(s)+' · '+MODES[mode][1]:'Life dashboard';
- $('playIcon').innerHTML=tick?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',tick?'Pause':'Start');
- document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode))}
-function setMode(m){stop();mode=m;left=MODES[m][0]*60;draw()}
-function stop(){clearInterval(tick);tick=null}
-function chime(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.2,actx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1.4);o.start();o.stop(actx.currentTime+1.5)}catch{}}
-function finish(){stop();chime();if(mode==='focus'){const t=today(),r=all('focus').find(o=>o.date===t);const n=(r?.n||0)+1;put({id:'focus-'+t,kind:'focus',date:t,n});setMode(n%4===0?'long':'short')}else setMode('focus')}
-$('play').onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch{}
- if(tick){stop();draw();return}
- endAt=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.round((endAt-Date.now())/1000));draw();if(!left)finish()},500);draw()};
-$('skip').onclick=()=>{if(mode==='focus')setMode('short');else setMode('focus')};
-$('reset').onclick=()=>setMode(mode);
-$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
+['today','plan','habits','week','grateful','semester','notes'].forEach(id=>io.observe($(id)));
 
 /* ---------- boot ---------- */
 try{view=localStorage.getItem('lifedash.view')||'week'}catch{}
 (async()=>{try{const d=await window.claude?.use?.('desktop');const st=await d?.install?.state?.();if(st==='available'){$('install').hidden=false;$('install').onclick=()=>d.install.request()}}catch{}})();
-render();draw();
+render();
 setInterval(()=>{const t=today();if(t!==renderHero.last){renderHero.last=t;render()}},60000);renderHero.last=today();
 
 (async()=>{
