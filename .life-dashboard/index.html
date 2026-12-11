@@ -429,7 +429,7 @@ const short=s=>parse(s).toLocaleDateString(undefined,{day:'numeric',month:'short
 const inN=n=>n===0?'Today':n===1?'Tomorrow':n+' days';
 const calRow=e=>`<li class="cal${e.type==='exam'?' exam':''}"><i style="background:${TYPES[e.type][1]}"></i><div><div class="t">${esc(e.title)}</div><div class="meta">${TYPES[e.type][0]} · ${e.t?esc(e.t):'All day'}</div></div></li>`;
 const evRow=e=>`<div class="ev"><time>${e.t?esc(e.t):'All day'}</time><div class="c-${e.type}">${esc(e.title)}</div></div>`;
-const HAB=[['h-water','Agua'],['h-read','Leer'],['h-ital','Italiano'],['h-steps','8.000–10.000 pasos'],['h-med','Meditación / estiramientos']];
+const HAB=[['h-water','Agua'],['h-read','Leer'],['h-ital','Italiano'],['h-steps','Pasos'],['h-med','Meditar']];
 const HIDS=HAB.map(h=>h[0]);
 
 /* ---------- storage ---------- */
@@ -546,7 +546,7 @@ function renderHabits(){
  let done=0;
  const streak=h=>{let n=0,d=new Date();if(!(h.done||[]).includes(ymd(d)))d=addDays(d,-1);while((h.done||[]).includes(ymd(d))){n++;d=addDays(d,-1)}return n};
  const head=`<span></span>${dates.map(d=>`<span class="hd">${parse(d).toLocaleDateString(undefined,{weekday:'narrow'})}</span>`).join('')}<span></span>`;
- const body=hs.map(h=>{const s=streak(h);return `<div class="hname">${esc(h.name)}<small>${s?s+' day streak':'Start today'}</small></div>${dates.map(d=>{const on=(h.done||[]).includes(d);if(on&&d<=t)done++;return `<button class="dot${on?' on':''}${d===dates[0]?' d0':''}${d===t?' today':''}" data-h="${esc(h.id)}" data-d="${d}" ${d>t?'disabled':''} aria-label="${esc(h.name)} on ${d}" aria-pressed="${on}"><span></span></button>`}).join('')}${h.fixed?'<span></span>':`<button class="ib" data-hdel="${esc(h.id)}" aria-label="Remove ${esc(h.name)}">${x}</button>`}`}).join('');
+ const body=hs.map(h=>{const s=streak(h);return `<div class="hname">${esc(h.name)}</div>${dates.map(d=>{const on=(h.done||[]).includes(d);if(on&&d<=t)done++;return `<button class="dot${on?' on':''}${d===dates[0]?' d0':''}${d===t?' today':''}" data-h="${esc(h.id)}" data-d="${d}" ${d>t?'disabled':''} aria-label="${esc(h.name)} on ${d}" aria-pressed="${on}"><span></span></button>`}).join('')}${h.fixed?'<span></span>':`<button class="ib" data-hdel="${esc(h.id)}" aria-label="Remove ${esc(h.name)}">${x}</button>`}`}).join('');
  $('habitList').innerHTML=`<div class="hgrid">${head}${body}</div>`;
  const pct=hs.length&&past?Math.round(done/(hs.length*past)*100):0;
  $('habitPct').textContent=pct+'%';$('habitBar').style.width=pct+'%';
