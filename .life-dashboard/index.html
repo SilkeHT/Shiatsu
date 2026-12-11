@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life dashboard</title>
-<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Installable as a desktop app that autosaves to the device. Has a calendar with day, week, month and year views, five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
+<meta name="claude:search" content="A personal life dashboard for staying organised: today's tasks and calendar, a timeline of exams, trips and work, a semester overview with courses and grading, a week planner, a habit tracker with a water counter, and notes for ideas, weekly goals and gratitude. Installable as a desktop app that autosaves to the device. Has separate screens for today, plan, calendar (day, week, month and year views), five daily habits and a daily gratitude journal. Soft olive, paper and crayon-blue design with a floral vine pattern, serif headings, a hand-drawn star. Similar to a daily planner, bullet journal or productivity home screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Patrick+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -48,6 +48,9 @@ nav svg{width:20px;height:20px;flex:none}
 .foot small{display:block;font:13px "DM Sans",sans-serif;font-style:normal;opacity:.75;margin-top:6px}
 main{height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:16px;padding:clamp(16px,3vw,40px);display:grid;grid-auto-rows:max-content;gap:20px;align-content:start}
 main>*{width:100%;max-width:1240px;justify-self:center}
+[hidden]{display:none!important}
+#habits,#grateful{max-width:860px}
+main>.card,main>.hero,main>.remind{animation:pg .18s ease-out}@keyframes pg{from{opacity:0;transform:translateY(6px)}}
 .saved{font-size:13px;opacity:.75;padding-left:10px;display:flex;align-items:center;gap:6px}.saved i{width:7px;height:7px;border-radius:50%;background:#b9d37a}
 .drag{display:none;position:fixed;top:0;left:0;right:0;height:30px;-webkit-app-region:drag;app-region:drag;z-index:30}
 .desk .drag{display:block}.desk aside{padding-top:52px}.desk main{padding-top:max(40px,clamp(16px,3vw,40px))}
@@ -135,7 +138,7 @@ form.add input[type=text]{flex:1 1 180px}
 .big{font:500 44px/1 Fraunces,Georgia,serif;color:var(--matcha)}
 .bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;flex:1 1 100%}
 .bar i{display:block;height:100%;background:var(--matcha);border-radius:8px}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,minmax(0,32px)) 40px;gap:2px;align-items:center}
+.hgrid{display:grid;grid-template-columns:minmax(0,300px) repeat(7,minmax(0,40px)) 40px;gap:2px;align-items:center}
 @media(max-width:600px){.hgrid{grid-template-columns:0 repeat(7,minmax(0,1fr)) 40px}.hname{grid-column:1/-1;padding-top:8px}.d0{grid-column-start:2}}
 .hgrid .hd{font-size:13px;color:var(--mute);text-align:center}
 .hname{font-size:15px;overflow-wrap:anywhere;padding-right:4px}
@@ -253,7 +256,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
  .notes{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:520px){.timer{grid-template-columns:minmax(0,1fr)}.ctl{grid-auto-flow:column;align-items:center}.task{grid-template-columns:44px minmax(0,1fr) auto}.task .del{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -268,6 +271,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Plan</a>
   <a href="#week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</a>
   <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Habits</a>
+  <a href="#grateful"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Grateful</a>
   <a href="#semester"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8l9-4 9 4-9 4zM7 10v5c3 2 7 2 10 0v-5"/></svg>Semester</a>
   <a href="#notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Notes</a>
  </nav>
@@ -277,7 +281,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
 </aside>
 
 <main>
- <section class="hero" id="today-top">
+ <section class="hero" id="today-top" data-page="today">
   <div class="txt">
    <div class="date" id="dateLine"></div>
    <h1 id="greet">Hello</h1>
@@ -289,7 +293,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   </div>
  </section>
 
- <section class="card" id="plan">
+ <section class="card" id="plan" data-page="plan">
   <div class="head"><h2 id="planTitle">Coming up</h2></div>
   <div class="warn" id="warn" hidden></div>
   <div class="plan">
@@ -302,8 +306,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   <p class="src">Copied from your calendar screenshots and the TiU academic calendar 2026–2027 on 11 Dec. Later changes in your phone's calendar won't show up here.</p>
  </section>
 
- <div class="grid">
-  <section class="card" id="today">
+  <section class="card" id="today" data-page="today">
    <div class="head">
     <h2 id="dayTitle">Today</h2>
     <div class="nav2">
@@ -322,7 +325,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
    </form>
   </section>
 
-  <section class="card" id="habits">
+  <section class="card" id="habits" data-page="habits">
    <div class="head"><h2>Habits</h2><span class="nav2" id="habitWeek"></span></div>
    <div class="habit-top"><span class="big" id="habitPct">0%</span><span class="meta" id="habitTxt">of this week's habits done</span><div class="bar"><i id="habitBar" style="width:0"></i></div></div>
    <div id="habitList"></div>
@@ -333,7 +336,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
    <div class="water" id="water"></div>
   </section>
 
-  <section class="card" id="week">
+  <section class="card" id="week" data-page="week">
    <div class="head">
     <h2 id="calTitle">Calendar</h2>
     <div class="modes" id="views"><button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button></div>
@@ -346,14 +349,13 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
    <div id="calBody"></div>
   </section>
 
-  <section class="card grat" id="grateful">
+  <section class="card grat" id="grateful" data-page="grateful">
    <div class="head"><h2>Grateful for</h2><span class="nav2" id="gratDay"></span></div>
    <textarea id="n-grat" placeholder="Three small good things from today…" aria-label="Grateful for"></textarea>
    <div id="gratPast"></div>
   </section>
- </div>
 
- <section class="card" id="semester">
+ <section class="card" id="semester" data-page="semester">
   <div class="head"><h2>Last semester: 30 ECTS, and the thesis is 12 of them</h2></div>
   <div class="sem">
    <div><h3>Courses and how they're graded</h3><div id="courses"></div></div>
@@ -362,7 +364,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   <p class="src">Internship at Van Geloven (digital marketing): Monday to Thursday, 08:00–16:00, from 1 Feb to 30 Jun. Friday is your one free weekday, and the semester exams (31 May – 13 Jun) fall while you're still working there.</p>
  </section>
 
- <section class="card" id="notes">
+ <section class="card" id="notes" data-page="notes">
   <div class="head"><h2>Notes</h2><span class="meta">Saved as you type</span></div>
   <div class="notes">
    <div class="note y"><h3>Ideas</h3><textarea id="n-ideas" placeholder="A calmer workflow, a brighter creative life…" aria-label="Ideas"></textarea></div>
@@ -372,7 +374,7 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
   </div>
  </section>
 
- <section class="remind">
+ <section class="remind" data-page="today">
   <svg class="st" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5l12 31 33 1-26 21 10 33-29-19-28 19 10-33L5 37l33-1z" fill="#f3d34a" stroke="#d9b021" stroke-width="3" stroke-linejoin="round"/><g stroke="#e6c22e" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M36 42l22 20M44 36l20 18M30 52l18 16M50 24l6 10M58 66l8 12"/></g></svg>
   <p><small>A little reminder</small><span id="remind">It will all work out.</span></p>
   <button class="ib" id="nextRemind" aria-label="Next reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -611,11 +613,15 @@ $('goalForm').onsubmit=e=>{e.preventDefault();const t=$('goalTitle').value.trim(
 $('goals').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const o=items[b.closest('li').dataset.id];if(!o)return;if(b.dataset.a==='gtog')put({...o,done:!o.done});else removed(o,'Goal')};
 $('nextRemind').onclick=()=>{remindI=(remindI+1)%REMIND.length;$('remind').textContent=REMIND[remindI]};
 const navLinks=[...document.querySelectorAll('nav a')];
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(en.target.id==='today-top'?'today':en.target.id)))}),{rootMargin:'-40% 0px -55% 0px'});
-['today-top','today','plan','habits','week','grateful','semester','notes'].forEach(id=>io.observe($(id)));
+const PAGES=['today','plan','week','habits','grateful','semester','notes'];
+function showPage(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='today';
+ document.querySelectorAll('main [data-page]').forEach(e=>e.hidden=e.dataset.page!==p);
+ navLinks.forEach(a=>{const on=a.getAttribute('href')==='#'+p;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch{}}else a.removeAttribute('aria-current')});
+ document.querySelector('main').scrollTop=0;document.body.dataset.pg=p}
+addEventListener('hashchange',showPage);showPage();
 
 const setView=v=>{view=v;try{localStorage.setItem('lifedash.view',v)}catch{}renderCal()};
-const go=id=>$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+const go=id=>{if(location.hash==='#'+id)showPage();else location.hash=id};
 const goToday=()=>{sel=cur=today();render()};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;
  const k=e.key.toLowerCase(),m={d:'day',w:'week',m:'month',y:'year'};
