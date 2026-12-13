@@ -403,14 +403,10 @@ aside #install{background:var(--card);color:var(--ink)}
 .scrform fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px}.scrform legend{padding:0;margin-bottom:4px}
 .scrform input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;background:var(--bg);color:inherit;outline:0}
 .scrform input[type=number]{width:58px}.scrform fieldset span{color:var(--mute);font-size:14px;margin-right:4px}
-.scrchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:170px}
-.scrchart button{border:0;background:none;padding:0;font:inherit;color:inherit;display:grid;grid-template-rows:auto 1fr auto;height:100%;gap:4px;cursor:pointer;min-width:0}
-.scrchart .bars{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.scrchart .bars i{display:block;width:min(36px,100%);}
-.scrchart .bars i:first-child{border-radius:6px 6px 0 0}.scrchart .bars i:last-child{border-radius:0 0 6px 6px}.scrchart .bars i:only-child{border-radius:6px}
-.scrchart small{font-size:12px;color:var(--mute);text-align:center}.scrchart b{font-size:12px;font-weight:500;text-align:center;white-space:nowrap}
-.scrchart .on small{color:var(--ink);font-weight:600}
-.si{background:#8fb39a}.sp{background:#c5ca95}
-.scrkey{display:flex;gap:16px;font-size:13px;color:var(--mute)}.scrkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.scrchart{min-height:220px}.scrchart svg{display:block;width:100%;overflow:visible}
+.scrchart text{font:12px "DM Sans",sans-serif;fill:var(--mute)}.scrchart .val{fill:var(--ink);font-weight:500}
+.scrchart .pt{cursor:pointer}.scrchart .pt .dot{stroke:var(--card);stroke-width:2}.scrchart .pt:focus{outline:0}.scrchart .pt:focus .dot{stroke:var(--ink)}
+.scrdet{margin:0;font-size:14px;color:var(--mute)}.scrdet b{color:var(--ink);font-weight:500}
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .g7 i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--soft);font-style:normal;font-size:17px}
 .g7 small{font-size:11px;color:var(--mute)}
@@ -509,9 +505,9 @@ aside #install{background:var(--card);color:var(--ink)}
   </section>
 
   <section class="card scr" id="screen" data-page="habits">
-   <div class="head"><div><small class="eb">Daily average per week</small><h2>Screen time</h2></div><span class="nav2" id="scrAvg"></span></div>
+   <div class="head"><div><small class="eb">Daily average per week · goal 4h</small><h2>Screen time</h2></div><span class="nav2" id="scrAvg"></span></div>
    <div class="scrchart" id="scrChart"></div>
-   <div class="scrkey"><span><i class="si"></i>iPad</span><span><i class="sp"></i>Phone</span></div>
+   <p class="scrdet" id="scrDet"></p>
    <form class="scrform" id="scrForm">
     <label>Week of<input id="scrDate" type="date"></label>
     <fieldset><legend>iPad a day</legend><input id="scrIh" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="iPad hours a day"><span>h</span><input id="scrIm" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="iPad minutes a day"><span>m</span></fieldset>
@@ -785,12 +781,20 @@ function renderScreen(){
  const ws=all('scrweek').map(o=>o.week).sort().slice(-12),cw=ymd(monday(new Date()));
  let wk=ws.length?ws:[];if(wk.length<6){const st=wk[0]||lastMon();const f=[];for(let i=5-wk.length;i>0;i--)f.push(ymd(addDays(parse(st),-7*i)));wk=f.concat(wk.length?wk:[st])}
  const vals=wk.map(scrW),mx=Math.max(60,...vals.map(v=>v?v.i+v.p:0));
- $('scrChart').style.gridTemplateColumns=`repeat(${wk.length},minmax(0,1fr))`;
- $('scrChart').innerHTML=wk.map((w,k)=>{const v=vals[k],tot=v?v.i+v.p:0;return `<button type="button" data-sd="${w}" class="${w===scrDay?'on':''}" aria-label="Week of ${fmtD(w,{day:'numeric',month:'long'})}: ${v?scrHm(tot)+' a day':'not logged'}"><b>${v?scrHm(tot):''}</b><span class="bars">${v&&v.i?`<i class="si" style="height:${v.i/mx*120}px"></i>`:''}${v&&v.p?`<i class="sp" style="height:${v.p/mx*120}px"></i>`:''}</span><small>${fmtD(w,{day:'numeric',month:'short'})}</small></button>`}).join('');
+ const W=Math.max(280,$('scrChart').clientWidth||700),H=220,L=40,R=16,T=22,B=28,GOAL=240,pts=wk.map((w,k)=>[w,vals[k]]).filter(x=>x[1]);
+ const mxv=Math.max(GOAL+60,...pts.map(([,v])=>v.i+v.p)),top=Math.ceil(mxv/60)*60,X=k=>L+18+(wk.length<2?(W-L-R-36)/2:k*(W-L-R-36)/(wk.length-1)),Y=m=>T+(H-T-B)*(1-m/top);
+ let g='';for(let h=0;h<=top/60;h+=top>480?2:1)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(h*60)}" y2="${Y(h*60)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(h*60)+4}" text-anchor="end">${h}h</text>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(GOAL)}" y2="${Y(GOAL)}" stroke="#8fb39a" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+4}" y="${Y(GOAL)+16}" style="fill:#5b8266;font-weight:600">Goal 4h</text>`;
+ const step=Math.ceil(wk.length/(W<500?4:8));g+=wk.map((w,k)=>(k%step===0&&wk.length-1-k>=step)||k===wk.length-1?`<text x="${X(k)}" y="${H-6}" text-anchor="middle"${w===scrDay?' class="val"':''}>${fmtD(w,{day:'numeric',month:'short'})}</text>`:'').join('');
+ const ix=pts.map(([w])=>wk.indexOf(w));
+ if(pts.length>1)g+=`<polyline fill="none" stroke="var(--side)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(([,v],j)=>X(ix[j])+','+Y(v.i+v.p)).join(' ')}"/>`;
+ g+=pts.map(([w,v],j)=>{const t=v.i+v.p,ok=t<=GOAL;return `<g class="pt" data-sd="${w}" role="button" tabindex="0" aria-label="Week of ${fmtD(w,{day:'numeric',month:'long'})}: ${scrHm(t)} a day"><circle class="dot" cx="${X(ix[j])}" cy="${Y(t)}" r="${w===scrDay?7:5.5}" fill="${ok?'#5b8266':'var(--wine)'}"/>${j===pts.length-1||w===scrDay?`<text class="val" x="${X(ix[j])}" y="${Y(t)-12}" text-anchor="${ix[j]===wk.length-1&&wk.length>1?'end':'middle'}">${scrHm(t)}</text>`:''}<circle cx="${X(ix[j])}" cy="${Y(t)}" r="16" fill="transparent" stroke="none"/></g>`}).join('');
+ $('scrChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Screen time per week">${g}</svg>`;
+ const sv=scrW(scrDay);$('scrDet').innerHTML=sv?`Week of ${fmtD(scrDay,{day:'numeric',month:'long'})}: <b>${scrHm(sv.i+sv.p)} a day</b> · iPad ${scrHm(sv.i)} · Phone ${scrHm(sv.p)} · ${sv.i+sv.p<=GOAL?'under your goal 🌿':scrHm(sv.i+sv.p-GOAL)+' over your goal'}`:pts.length?'Tap a point to see that week.':'No weeks yet. Send Claude your weekly average on Sunday, or add it below.';
  const lw=ws[ws.length-1],pw=ws[ws.length-2];
  if(lw){const v=scrW(lw),t=v.i+v.p,pv=pw&&scrW(pw),d=pv?t-(pv.i+pv.p):0;
   $('scrAvg').textContent=pv&&d?(d<0?'↓ ':'↑ ')+scrHm(Math.abs(d))+' a day vs the week before':'';
-  $('tScr').innerHTML=scrHm(t).replace(/(\d+)([hm])/g,'$1<i>$2</i>')+'<i> /day</i>';$('tScrSub').textContent='Week of '+fmtD(lw,{day:'numeric',month:'short'})+' · iPad '+scrHm(v.i)+' · Phone '+scrHm(v.p)}
+  $('tScr').innerHTML=scrHm(t).replace(/(\d+)([hm])/g,'$1<i>$2</i>')+'<i> /day</i>';$('tScrSub').textContent=(t<=240?'Under your 4h goal':scrHm(t-240)+' over your 4h goal')+' · week of '+fmtD(lw,{day:'numeric',month:'short'})}
  else{$('scrAvg').textContent='';$('tScr').textContent='–';$('tScrSub').textContent='Weekly average, added on Sundays'}
  if(!$('scrForm').contains(document.activeElement)){const v=scrW(scrDay);$('scrDate').value=scrDay;
   $('scrIh').value=v?Math.floor(v.i/60):'';$('scrIm').value=v?v.i%60:'';$('scrPh').value=v?Math.floor(v.p/60):'';$('scrPm').value=v?v.p%60:''}
@@ -874,6 +878,8 @@ $('calBody').onclick=e=>{const x=e.target.closest('[data-evdel]');if(x){if(confi
 $('scrForm').onsubmit=e=>{e.preventDefault();const d=ymd(monday(parse($('scrDate').value||lastMon()))),n=id=>Math.max(0,+$(id).value||0),i=Math.min(1440,n('scrIh')*60+n('scrIm')),p=Math.min(1440,n('scrPh')*60+n('scrPm'));scrDay=d;document.activeElement.blur();if(!i&&!p){if(items['scrw-'+d])del('scrw-'+d);else render();return}put({id:'scrw-'+d,kind:'scrweek',week:d,ipad:i,phone:p,at:Date.now()})};
 $('scrDate').onchange=()=>{scrDay=ymd(monday(parse($('scrDate').value||lastMon())));$('scrDate').blur();render()};
 $('scrChart').onclick=e=>{const b=e.target.closest('[data-sd]');if(!b)return;scrDay=b.dataset.sd;render()};
+$('scrChart').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('[data-sd]');if(b){e.preventDefault();scrDay=b.dataset.sd;render()}}};
+addEventListener('resize',()=>{clearTimeout(renderScreen.r);renderScreen.r=setTimeout(renderScreen,150)});
 $('habitForm').onsubmit=e=>{e.preventDefault();const n=$('habitName').value.trim();if(!n)return;put({id:uid(),kind:'habit',name:n,done:[],at:Date.now()});$('habitName').value=''};
 $('habitList').onclick=e=>{
  const dl=e.target.closest('[data-hdel]');if(dl){const o=items[dl.dataset.hdel];if(o)removed(o,'Habit');return}
@@ -900,7 +906,7 @@ function showPage(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='today'
  document.querySelectorAll('main [data-page]').forEach(e=>e.hidden=e.dataset.page!==p);
  navLinks.forEach(a=>{const on=a.getAttribute('href')==='#'+p;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch{}}else a.removeAttribute('aria-current')});
  document.querySelector('main').scrollTop=0;document.body.dataset.pg=p}
-addEventListener('hashchange',showPage);showPage();
+addEventListener('hashchange',()=>{showPage();renderScreen()});showPage();
 
 const setView=v=>{view=v;try{localStorage.setItem('lifedash.view',v)}catch{}renderCal()};
 const go=id=>{if(location.hash==='#'+id)showPage();else location.hash=id};
