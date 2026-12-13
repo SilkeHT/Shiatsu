@@ -353,6 +353,8 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* minimal */
+.evform{margin:2px 0 6px}.evform input[type=text]{flex:1 1 200px}.evform input[type=date],.evform input[type=time]{flex:0 0 auto}
+.dchip{display:flex;align-items:center;gap:6px}.evx{margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font-size:18px;line-height:1;width:28px;height:28px;border-radius:4px;cursor:pointer}.evx:hover{opacity:1;background:rgb(0 0 0/.06)}
 .ev div.c-bday,.it.c-bday,.dchip.c-bday,.wv.c-bday{background:var(--buttersoft)}.y-bday{text-decoration:underline 2px var(--butter);text-underline-offset:3px}
 form.add input,form.add select{background:var(--card)}
 .intent{background:var(--card);color:var(--ink);border:1px solid var(--line)}.intent label{color:var(--mute);opacity:1}.intent input{color:var(--ink)}.intent input::placeholder{color:var(--mute)}
@@ -452,6 +454,13 @@ form.add input,form.add select{background:var(--card)}
      <button class="ib" id="calNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
    </div>
+   <form class="add evform" id="evForm">
+    <input id="evTitle" type="text" placeholder="Add to calendar…" autocomplete="off" aria-label="Event title" required>
+    <input id="evDate" type="date" aria-label="Date" required>
+    <input id="evTime" type="time" aria-label="Time (optional)">
+    <select id="evType" aria-label="Type"><option value="me">Personal</option><option value="cls">Class</option><option value="exam">Exam / important</option><option value="work">Work</option></select>
+    <button class="btn">Add</button>
+   </form>
    <div id="calBody"></div>
   </section>
 
@@ -646,7 +655,8 @@ function renderTasks(){
 }
 
 const TP=['exam','trip','hol','job','cls','me','bday'];
-const dayItems=s=>calFor(s).concat(all('task').filter(o=>o.date===s).sort(sortT).map(o=>({t:o.time,title:o.title,type:'task',done:o.done})));
+const userEv=s=>all('event').filter(o=>o.date===s).map(o=>({t:o.time||'',title:o.title,type:o.type==='work'?'job':o.type,id:o.id}));
+const dayItems=s=>{const l=calFor(s).concat(userEv(s)).sort((a,b)=>(a.sp?0:1)-(b.sp?0:1)||(a.t||'').localeCompare(b.t||''));return l.concat(all('task').filter(o=>o.date===s).sort(sortT).map(o=>({t:o.time,title:o.title,type:'task',done:o.done})))};
 const fmtD=(s,o)=>parse(s).toLocaleDateString(undefined,o);
 function renderCal(){
  const t=today(),c=parse(cur);
@@ -655,7 +665,7 @@ function renderCal(){
  if(view==='day'){
   title=fmtD(cur,{weekday:'long',day:'numeric',month:'long'})+(cur===t?' · today':'');
   const l=dayItems(cur),ad=l.filter(e=>!e.t),hrs=new Set();for(let i=7;i<=22;i++)hrs.add(i);l.forEach(e=>e.t&&hrs.add(+e.t.slice(0,2)));
-  const chip=e=>`<div class="dchip c-${e.type}${e.done?' done':''}">${e.t?esc(e.t)+' · ':''}${esc(e.title)}</div>`;
+  const chip=e=>`<div class="dchip c-${e.type}${e.done?' done':''}">${e.t?esc(e.t)+' · ':''}${esc(e.title)}${e.id?`<button class="evx" data-evdel="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">×</button>`:''}</div>`;
   h=(ad.length?`<div class="hr"><time>All day</time><div>${ad.map(chip).join('')}</div></div>`:'')+[...hrs].sort((a,b)=>a-b).map(i=>`<div class="hr"><time>${pad(i)}:00</time><div>${l.filter(e=>e.t&&+e.t.slice(0,2)===i).map(chip).join('')}</div></div>`).join('');
  }else if(view==='week'){
   const m=monday(c),dates=[...Array(7)].map((_,i)=>ymd(addDays(m,i)));
@@ -711,7 +721,7 @@ function renderPlan(){
  const ms=[];for(let d=parse(G0);ymd(d)<=G1;d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.push(ymd(d));
  $('gantt').innerHTML=`<div class="grow"><span></span><div class="months">${ms.map(m=>`<span style="left:${pc(m)}%">${parse(m).toLocaleDateString(undefined,{month:'short'})}</span>`).join('')}</div></div>`+
   GANTT.map(([l,bars,k])=>`<div class="grow"><span>${l}</span><div class="track">${bars.map(([a,b,txt])=>`<b class="${k}" style="left:${pc(a)}%;width:${pc(b)-pc(a)+.4}%" title="${short(a)} – ${short(b)}">${txt}</b>`).join('')}${now}</div></div>`).join('');
- const list=EV.filter(e=>e[3]==='exam').map(e=>[e[0],e[2]+(e[1]?' at '+e[1]:''),1]).concat(KEYS.map(k=>[k[0],k[1],0])).concat(BDAY.map(b=>{const y=+t.slice(0,4);let d=y+'-'+b[0];if(d<t)d=(y+1)+'-'+b[0];return [d,'🎂 '+b[1]+'\'s birthday',0]}).filter(k=>days(t,k[0])<=21)).filter(k=>k[0]>=t).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,7);
+ const list=EV.filter(e=>e[3]==='exam').map(e=>[e[0],e[2]+(e[1]?' at '+e[1]:''),1]).concat(all('event').filter(o=>o.type==='exam').map(o=>[o.date,o.title+(o.time?' at '+o.time:''),1])).concat(KEYS.map(k=>[k[0],k[1],0])).concat(BDAY.map(b=>{const y=+t.slice(0,4);let d=y+'-'+b[0];if(d<t)d=(y+1)+'-'+b[0];return [d,'🎂 '+b[1]+'\'s birthday',0]}).filter(k=>days(t,k[0])<=21)).filter(k=>k[0]>=t).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,7);
  $('next').innerHTML=list.map(([d,l,x])=>`<li class="${x?'x':''}"><b>${inN(days(t,d))}</b><span>${esc(l)}<small>${parse(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></span></li>`).join('');
  const nx=list[0];$('planTitle').textContent=nx?`Coming up: ${nx[1].replace(/ at .*/,'')}, ${days(t,nx[0])===0?'today':days(t,nx[0])===1?'tomorrow':'in '+days(t,nx[0])+' days'}`:'Coming up';
  const [ma,mb]=SPANS[0];
@@ -764,8 +774,10 @@ const step=n=>{const c=parse(cur);cur=ymd(view==='day'?addDays(c,n):view==='week
 $('calPrev').onclick=()=>step(-1);$('calNext').onclick=()=>step(1);
 $('calToday').onclick=()=>{sel=cur=today();render()};
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
+$('evDate').value=today();
+$('evForm').onsubmit=e=>{e.preventDefault();const t=$('evTitle').value.trim(),d=$('evDate').value;if(!t||!d)return;put({id:uid(),kind:'event',title:t,date:d,time:$('evTime').value,type:$('evType').value,at:Date.now()});$('evTitle').value='';$('evTime').value='';sel=cur=d;renderCal();$('evTitle').focus()};
 $('calBody').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mc')){e.preventDefault();e.target.click()}};
-$('calBody').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=cur=b.dataset.d;if(b.dataset.go)view='day';render()};
+$('calBody').onclick=e=>{const x=e.target.closest('[data-evdel]');if(x){if(confirm('Delete this from your calendar?'))del(x.dataset.evdel);return}const b=e.target.closest('[data-d]');if(!b)return;sel=cur=b.dataset.d;$('evDate').value=sel;if(b.dataset.go)view='day';render()};
 $('habitForm').onsubmit=e=>{e.preventDefault();const n=$('habitName').value.trim();if(!n)return;put({id:uid(),kind:'habit',name:n,done:[],at:Date.now()});$('habitName').value=''};
 $('habitList').onclick=e=>{
  const dl=e.target.closest('[data-hdel]');if(dl){const o=items[dl.dataset.hdel];if(o)removed(o,'Habit');return}
