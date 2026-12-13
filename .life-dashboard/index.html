@@ -353,6 +353,12 @@ aside #install{background:rgb(255 255 255/.15);color:var(--sideink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* minimal */
+.ev div.c-personal,.it.c-personal,.dchip.c-personal,.wv.c-personal{background:var(--buttersoft)}
+.ev div.c-sport,.it.c-sport,.dchip.c-sport,.wv.c-sport{background:light-dark(#e6ecc8,#2b3320)}
+.ev div.c-uni,.it.c-uni,.dchip.c-uni,.wv.c-uni{background:var(--sky)}
+.ev div.c-work,.it.c-work,.dchip.c-work,.wv.c-work{background:light-dark(#ececd2,#33331f)}
+.ev div.c-life,.it.c-life,.dchip.c-life,.wv.c-life{background:light-dark(#f3e8de,#3a2f27)}
+.y-personal,.y-sport,.y-uni,.y-work,.y-life{text-decoration:underline 2px var(--butter);text-underline-offset:3px}
 .evform{margin:2px 0 6px}.evform input[type=text]{flex:1 1 200px}.evform input[type=date],.evform input[type=time]{flex:0 0 auto}
 .dchip{display:flex;align-items:center;gap:6px}.evx{margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font-size:18px;line-height:1;width:28px;height:28px;border-radius:4px;cursor:pointer}.evx:hover{opacity:1;background:rgb(0 0 0/.06)}
 .ev div.c-bday,.it.c-bday,.dchip.c-bday,.wv.c-bday{background:var(--buttersoft)}.y-bday{text-decoration:underline 2px var(--butter);text-underline-offset:3px}
@@ -428,7 +434,7 @@ form.add input,form.add select{background:var(--card)}
    <form class="add" id="taskForm">
     <input id="taskTitle" type="text" placeholder="Add a task…" autocomplete="off" aria-label="Task">
     <input id="taskTime" type="time" aria-label="Time (optional)">
-    <select id="taskCat" aria-label="Category"><option value="work">Work</option><option value="personal">Personal</option><option value="health">Health</option><option value="home">Home</option></select>
+    <select id="taskCat" aria-label="Theme"><option value="personal">Personal</option><option value="sport">Sport</option><option value="uni">Uni</option><option value="work">Work</option><option value="life">Life</option></select>
     <button class="btn">Add</button>
    </form>
   </section>
@@ -458,7 +464,7 @@ form.add input,form.add select{background:var(--card)}
     <input id="evTitle" type="text" placeholder="Add to calendar…" autocomplete="off" aria-label="Event title" required>
     <input id="evDate" type="date" aria-label="Date" required>
     <input id="evTime" type="time" aria-label="Time (optional)">
-    <select id="evType" aria-label="Type"><option value="me">Personal</option><option value="cls">Class</option><option value="exam">Exam / important</option><option value="work">Work</option></select>
+    <select id="evType" aria-label="Theme"><option value="personal">Personal</option><option value="sport">Sport</option><option value="uni">Uni</option><option value="work">Work</option><option value="life">Life</option></select>
     <button class="btn">Add</button>
    </form>
    <div id="calBody"></div>
@@ -538,7 +544,7 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const monday=d=>addDays(d,-((d.getDay()+6)%7));
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const CATS={work:['Work','var(--butter)'],personal:['Personal','#8fb39a'],health:['Health','var(--matcha)'],home:['Home','#c5ca95']};
+const CATS={personal:['Personal','#dddd7b'],sport:['Sport','#a2ad59'],uni:['Uni','#8fb39a'],work:['Work','#c5ca95'],life:['Life','#d9b9a0'],health:['Health','var(--matcha)'],home:['Home','#c5ca95']};
 const fmtTime=t=>t||'';
 const REMIND=['Smile.','Slow down.','Accept rest.','Forgive yourself.','Welcome boredom.','Nourish your body.','Spend time in nature.','Drink more water.','Connect with others.','Be still.','Eat slowly.','Put down the phone.','Focus on your breath.','Stretch.','Begin again.','Savour moments.','Learn to say no.','Be open.','Sleep.','Reflect. Breathe.','Enjoy life.','Progress counts, always.','It will all work out.','One day at a time.','Build good habits.','Less screen time.','Healthy mind, healthy body, healthy soul.'];
 const TYPES={cls:['Class','#8fb39a'],exam:['Exam','var(--wine)'],me:['Personal','var(--butter)'],hol:['TiU','#c5ca95'],trip:['Travel','#a2ad59'],job:['Internship','#dddd7b']};
@@ -654,9 +660,9 @@ function renderTasks(){
  if(old.length)$('moveOld').onclick=()=>old.forEach(o=>put({...o,date:t}));
 }
 
-const TP=['exam','trip','hol','job','cls','me','bday'];
-const userEv=s=>all('event').filter(o=>o.date===s).map(o=>({t:o.time||'',title:o.title,type:o.type==='work'?'job':o.type,id:o.id}));
-const dayItems=s=>{const l=calFor(s).concat(userEv(s)).sort((a,b)=>(a.sp?0:1)-(b.sp?0:1)||(a.t||'').localeCompare(b.t||''));return l.concat(all('task').filter(o=>o.date===s).sort(sortT).map(o=>({t:o.time,title:o.title,type:'task',done:o.done})))};
+const TP=['exam','trip','hol','job','cls','me','bday','uni','work','sport','personal','life'];
+const userEv=s=>all('event').filter(o=>o.date===s).map(o=>({t:o.time||'',title:o.title,type:o.type,id:o.id}));
+const dayItems=s=>{const l=calFor(s).concat(userEv(s)).sort((a,b)=>(a.sp?0:1)-(b.sp?0:1)||(a.t||'').localeCompare(b.t||''));return l.concat(all('task').filter(o=>o.date===s).sort(sortT).map(o=>({t:o.time,title:o.title,type:['personal','sport','uni','work','life'].includes(o.cat)?o.cat:'task',done:o.done})))};
 const fmtD=(s,o)=>parse(s).toLocaleDateString(undefined,o);
 function renderCal(){
  const t=today(),c=parse(cur);
