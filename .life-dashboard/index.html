@@ -398,7 +398,7 @@ aside #install{background:var(--card);color:var(--ink)}
 .gc .bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.gc .bar i{display:block;height:100%;background:var(--side);border-radius:9px}
 .gl{list-style:none;margin:6px 0 0;padding:0;font-size:14px;display:grid;gap:6px}.gl .done{text-decoration:line-through;color:var(--mute)}
 .scr{display:grid;gap:16px}
-.scrform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.scrform{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .scrform label,.scrform legend{font-size:12px;color:var(--mute);letter-spacing:.04em}.scrform label{display:grid;gap:4px}
 .scrform fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px}.scrform legend{padding:0;margin-bottom:4px}
 .scrform input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;background:var(--bg);color:inherit;outline:0}
@@ -451,7 +451,7 @@ aside #install{background:var(--card);color:var(--ink)}
   <a class="tile" href="#habits"><small class="eb">Habits today</small><b id="tHab">0/5</b><span id="tHabSub"></span></a>
   <button class="tile" id="tWaterBtn" type="button" aria-label="Add a glass of water"><small class="eb">Water</small><b id="tWater">0</b><span>of 8 glasses · tap to add</span></button>
   <a class="tile" href="#plan"><small class="eb">Next exam</small><b id="tExam">–</b><span id="tExamSub"></span></a>
-  <a class="tile" href="#habits"><small class="eb">Screen time</small><b id="tScr">–</b><span id="tScrSub">Add it in Habits</span></a>
+  <a class="tile" href="#habits"><small class="eb">Screen time</small><b id="tScr">–</b><span id="tScrSub">Weekly average, added on Sundays</span></a>
   <a class="tile" href="#semester"><small class="eb">Degree</small><b>120<i>/180 EC</i></b><span>Average 7.20</span></a>
  </section>
  <div class="grow2" data-page="today">
@@ -509,15 +509,15 @@ aside #install{background:var(--card);color:var(--ink)}
   </section>
 
   <section class="card scr" id="screen" data-page="habits">
-   <div class="head"><div><small class="eb">From Settings › Screen Time</small><h2>Screen time</h2></div><span class="nav2" id="scrAvg"></span></div>
-   <form class="scrform" id="scrForm">
-    <label>Day<input id="scrDate" type="date"></label>
-    <fieldset><legend>iPad</legend><input id="scrIh" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="iPad hours"><span>h</span><input id="scrIm" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="iPad minutes"><span>m</span></fieldset>
-    <fieldset><legend>Phone</legend><input id="scrPh" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="Phone hours"><span>h</span><input id="scrPm" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="Phone minutes"><span>m</span></fieldset>
-    <button class="btn">Save</button>
-   </form>
+   <div class="head"><div><small class="eb">Daily average per week</small><h2>Screen time</h2></div><span class="nav2" id="scrAvg"></span></div>
    <div class="scrchart" id="scrChart"></div>
    <div class="scrkey"><span><i class="si"></i>iPad</span><span><i class="sp"></i>Phone</span></div>
+   <form class="scrform" id="scrForm">
+    <label>Week of<input id="scrDate" type="date"></label>
+    <fieldset><legend>iPad a day</legend><input id="scrIh" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="iPad hours a day"><span>h</span><input id="scrIm" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="iPad minutes a day"><span>m</span></fieldset>
+    <fieldset><legend>Phone a day</legend><input id="scrPh" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="Phone hours a day"><span>h</span><input id="scrPm" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="Phone minutes a day"><span>m</span></fieldset>
+    <button class="btn">Save</button>
+   </form>
   </section>
 
   <section class="card" id="week" data-page="week">
@@ -776,19 +776,24 @@ function renderHabits(){
  $('water').innerHTML=`<span>Agua hoy · <b>${w}</b> de 8 vasos</span>`+[...Array(8)].map((_,i)=>`<button class="drop${i<w?' on':''}" data-w="${i+1}" aria-label="${i+1} glasses"><svg viewBox="0 0 20 24"><path d="M10 2C7 7 3 11 3 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"/></svg></button>`).join('');
 }
 
-const scrM=d=>{const o=items['screen-'+d];return o?{i:o.ipad||0,p:o.phone||0}:null};
+const scrW=w=>{const o=items['scrw-'+w];return o?{i:o.ipad||0,p:o.phone||0}:null};
 const scrHm=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m';
+const lastMon=()=>ymd(addDays(monday(new Date()),new Date().getDay()===0?0:-7));
 let scrDay='';
 function renderScreen(){
- const t=today();if(!scrDay)scrDay=t;
- const ds=[...Array(7)].map((_,i)=>ymd(addDays(parse(t),i-6))),vals=ds.map(scrM),mx=Math.max(60,...vals.map(v=>v?v.i+v.p:0));
- $('scrChart').innerHTML=ds.map((d,k)=>{const v=vals[k],tot=v?v.i+v.p:0;return `<button type="button" data-sd="${d}" class="${d===scrDay?'on':''}" aria-label="${fmtD(d,{weekday:'long',day:'numeric',month:'short'})}: ${v?scrHm(tot):'not logged'}"><b>${v?scrHm(tot):''}</b><span class="bars">${v&&v.i?`<i class="si" style="height:${v.i/mx*120}px"></i>`:''}${v&&v.p?`<i class="sp" style="height:${v.p/mx*120}px"></i>`:''}</span><small>${fmtD(d,{weekday:'short'})}</small></button>`}).join('');
- const lg=vals.filter(Boolean);$('scrAvg').textContent=lg.length?'Average '+scrHm(Math.round(lg.reduce((a,v)=>a+v.i+v.p,0)/lg.length))+' a day':'';
- if(!$('scrForm').contains(document.activeElement)){const v=scrM(scrDay);$('scrDate').value=scrDay;
+ if(!scrDay)scrDay=lastMon();
+ const ws=all('scrweek').map(o=>o.week).sort().slice(-12),cw=ymd(monday(new Date()));
+ let wk=ws.length?ws:[];if(wk.length<6){const st=wk[0]||lastMon();const f=[];for(let i=5-wk.length;i>0;i--)f.push(ymd(addDays(parse(st),-7*i)));wk=f.concat(wk.length?wk:[st])}
+ const vals=wk.map(scrW),mx=Math.max(60,...vals.map(v=>v?v.i+v.p:0));
+ $('scrChart').style.gridTemplateColumns=`repeat(${wk.length},minmax(0,1fr))`;
+ $('scrChart').innerHTML=wk.map((w,k)=>{const v=vals[k],tot=v?v.i+v.p:0;return `<button type="button" data-sd="${w}" class="${w===scrDay?'on':''}" aria-label="Week of ${fmtD(w,{day:'numeric',month:'long'})}: ${v?scrHm(tot)+' a day':'not logged'}"><b>${v?scrHm(tot):''}</b><span class="bars">${v&&v.i?`<i class="si" style="height:${v.i/mx*120}px"></i>`:''}${v&&v.p?`<i class="sp" style="height:${v.p/mx*120}px"></i>`:''}</span><small>${fmtD(w,{day:'numeric',month:'short'})}</small></button>`}).join('');
+ const lw=ws[ws.length-1],pw=ws[ws.length-2];
+ if(lw){const v=scrW(lw),t=v.i+v.p,pv=pw&&scrW(pw),d=pv?t-(pv.i+pv.p):0;
+  $('scrAvg').textContent=pv&&d?(d<0?'↓ ':'↑ ')+scrHm(Math.abs(d))+' a day vs the week before':'';
+  $('tScr').innerHTML=scrHm(t).replace(/(\d+)([hm])/g,'$1<i>$2</i>')+'<i> /day</i>';$('tScrSub').textContent='Week of '+fmtD(lw,{day:'numeric',month:'short'})+' · iPad '+scrHm(v.i)+' · Phone '+scrHm(v.p)}
+ else{$('scrAvg').textContent='';$('tScr').textContent='–';$('tScrSub').textContent='Weekly average, added on Sundays'}
+ if(!$('scrForm').contains(document.activeElement)){const v=scrW(scrDay);$('scrDate').value=scrDay;
   $('scrIh').value=v?Math.floor(v.i/60):'';$('scrIm').value=v?v.i%60:'';$('scrPh').value=v?Math.floor(v.p/60):'';$('scrPm').value=v?v.p%60:''}
- const y=ymd(addDays(parse(t),-1)),sd=scrM(t)?t:scrM(y)?y:'';
- if(sd){const v=scrM(sd);$('tScr').innerHTML=scrHm(v.i+v.p).replace(/(\d+)([hm])/g,'$1<i>$2</i>');$('tScrSub').textContent=(sd===t?'Today':'Yesterday')+' · iPad '+scrHm(v.i)+' · Phone '+scrHm(v.p)}
- else{$('tScr').textContent='–';$('tScrSub').textContent='Add it in Habits'}
 }
 
 function renderNotes(){
@@ -866,8 +871,8 @@ $('evDate').value=today();
 $('evForm').onsubmit=e=>{e.preventDefault();const t=$('evTitle').value.trim(),d=$('evDate').value;if(!t||!d)return;put({id:uid(),kind:'event',title:t,date:d,time:$('evTime').value,type:$('evType').value,at:Date.now()});$('evTitle').value='';$('evTime').value='';sel=cur=d;renderCal();$('evTitle').focus()};
 $('calBody').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mc')){e.preventDefault();e.target.click()}};
 $('calBody').onclick=e=>{const x=e.target.closest('[data-evdel]');if(x){if(confirm('Delete this from your calendar?'))del(x.dataset.evdel);return}const b=e.target.closest('[data-d]');if(!b)return;sel=cur=b.dataset.d;$('evDate').value=sel;if(b.dataset.go)view='day';render()};
-$('scrForm').onsubmit=e=>{e.preventDefault();const d=$('scrDate').value||today(),n=id=>Math.max(0,+$(id).value||0),i=Math.min(1440,n('scrIh')*60+n('scrIm')),p=Math.min(1440,n('scrPh')*60+n('scrPm'));scrDay=d;document.activeElement.blur();if(!i&&!p){if(items['screen-'+d])del('screen-'+d);else render();return}put({id:'screen-'+d,kind:'screen',date:d,ipad:i,phone:p,at:Date.now()})};
-$('scrDate').onchange=()=>{scrDay=$('scrDate').value||today();$('scrDate').blur();render()};
+$('scrForm').onsubmit=e=>{e.preventDefault();const d=ymd(monday(parse($('scrDate').value||lastMon()))),n=id=>Math.max(0,+$(id).value||0),i=Math.min(1440,n('scrIh')*60+n('scrIm')),p=Math.min(1440,n('scrPh')*60+n('scrPm'));scrDay=d;document.activeElement.blur();if(!i&&!p){if(items['scrw-'+d])del('scrw-'+d);else render();return}put({id:'scrw-'+d,kind:'scrweek',week:d,ipad:i,phone:p,at:Date.now()})};
+$('scrDate').onchange=()=>{scrDay=ymd(monday(parse($('scrDate').value||lastMon())));$('scrDate').blur();render()};
 $('scrChart').onclick=e=>{const b=e.target.closest('[data-sd]');if(!b)return;scrDay=b.dataset.sd;render()};
 $('habitForm').onsubmit=e=>{e.preventDefault();const n=$('habitName').value.trim();if(!n)return;put({id:uid(),kind:'habit',name:n,done:[],at:Date.now()});$('habitName').value=''};
 $('habitList').onclick=e=>{
