@@ -408,6 +408,24 @@ aside #install{background:var(--card);color:var(--ink)}
 .scrchart text{font:12px "DM Sans",sans-serif;fill:var(--mute)}.scrchart .val{fill:var(--ink);font-weight:500}
 .scrchart .pt{cursor:pointer}.scrchart .pt .dot{stroke:var(--card);stroke-width:2}.scrchart .pt:focus{outline:0}.scrchart .pt:focus .dot{stroke:var(--ink)}
 .scrdet{margin:0;font-size:14px;color:var(--mute)}.scrdet b{color:var(--ink);font-weight:500}
+.tdpage{display:grid;gap:20px}
+.tdnew{display:flex;gap:8px}.tdnew input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:var(--card);color:inherit;outline:0;min-width:0;width:220px}
+.tdgrid{columns:3 300px;column-gap:20px}
+.tl{break-inside:avoid;margin-bottom:20px;display:grid;gap:10px}
+.tl .tlh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tl h2{font-size:22px;margin:0;display:flex;align-items:center;gap:8px}
+.tl h2 i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tl .cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.tl ul{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:36px minmax(0,1fr) 32px;align-items:center;gap:4px;border-bottom:1px solid var(--line);min-height:44px}
+.tl li:last-child{border-bottom:0}.tl li.empty{display:block;color:var(--mute);font-size:14px;border:0;min-height:0;padding:4px 0}
+.tl .ck{width:36px;height:40px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.tl .ck span{width:20px;height:20px;border-radius:6px;border:2px solid var(--c);display:grid;place-items:center;color:#fff;font-size:13px}
+.tl .done .ck span{background:var(--c)}.tl .done .tt{text-decoration:line-through;color:var(--mute)}
+.tl .tt{font-size:15px;overflow-wrap:anywhere;padding:8px 0}
+.tl .x{border:0;background:none;color:var(--mute);font-size:18px;width:32px;height:32px;border-radius:6px;cursor:pointer;opacity:.6}.tl .x:hover{opacity:1;background:var(--soft)}
+.tl form{display:flex;gap:6px}.tl form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;background:var(--bg);color:inherit;outline:0}
+.tl .tlf{display:flex;justify-content:space-between;gap:8px;font-size:13px}.tl .tlf button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:560px){.tdnew{width:100%}.tdnew input{flex:1;width:auto}}
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .g7 i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--soft);font-style:normal;font-size:17px}
 .g7 small{font-size:11px;color:var(--mute)}
@@ -429,6 +447,7 @@ aside #install{background:var(--card);color:var(--ink)}
  </div>
  <nav id="nav">
   <a href="#today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Today</a>
+  <a href="#todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11 7h9M11 13h9M11 19h9"/></svg>To do</a>
   <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Plan</a>
   <a href="#week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</a>
   <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Habits</a>
@@ -578,6 +597,11 @@ aside #install{background:var(--card);color:var(--ink)}
     <form class="add" id="goalForm"><input id="goalTitle" type="text" placeholder="Add a goal…" autocomplete="off" aria-label="New goal"><button class="btn alt" aria-label="Add goal">Add</button></form>
    </div>
   </div>
+ </section>
+
+ <section class="tdpage" id="todo" data-page="todo">
+  <div class="ghead"><h1>To do</h1><form class="tdnew" id="tlForm"><input id="tlName" type="text" placeholder="New list, e.g. Madrid" autocomplete="off" aria-label="New list name"><button class="btn">Add list</button></form></div>
+  <div class="tdgrid" id="tdGrid"></div>
  </section>
 
  <section class="card" id="books" data-page="books">
@@ -845,6 +869,16 @@ function renderMood(){
  const mn=$('moodNote');if(document.activeElement!==mn||mn.dataset.d!==d){mn.value=m.note||'';mn.dataset.d=d}
  const t=today();$('moodStrip').innerHTML=[...Array(28)].map((_,i)=>{const s=ymd(addDays(parse(t),i-27)),o=items['mood-'+s];return `<i class="${o&&o.mood?'m'+o.mood:''}${s===t?' tod':''}" title="${fmtD(s,{day:'numeric',month:'short'})}${o&&o.mood?' '+MOODS[o.mood-1]:''}"></i>`}).join('');
 }
+const TL0=[['tl-uni','Uni','#8fb39a'],['tl-casa','Casa','#d9b9a0'],['tl-nl','Holanda','#a2ad59']],TLC=['#8fb39a','#d9b9a0','#a2ad59','#c5ca95','#dddd7b','#b7a6c9','#9cb8c9'];
+const tlists=()=>TL0.filter(([id])=>!items[id]?.gone).map(([id,name,c],i)=>({id,name:items[id]?.name||name,c,at:i})).concat(all('tlist').filter(o=>!TL0.some(t=>t[0]===o.id)&&!o.gone).sort((a,b)=>(a.at||0)-(b.at||0)));
+function renderTodo(){
+ const ls=tlists(),its=all('titem');
+ $('tdGrid').innerHTML=ls.length?ls.map(l=>{const li=its.filter(o=>o.list===l.id).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.at||0)-(b.at||0)),dn=li.filter(o=>o.done).length;
+  return `<section class="card tl" style="--c:${l.c}" data-list="${esc(l.id)}"><div class="tlh"><h2><i style="background:${l.c}"></i>${esc(l.name)}</h2><span class="cnt">${li.length?dn+' of '+li.length+' done':''}</span></div>
+  <ul>${li.map(o=>`<li class="${o.done?'done':''}"><button class="ck" data-ttog="${esc(o.id)}" aria-label="${o.done?'Mark not done':'Mark done'}: ${esc(o.title)}"><span>${o.done?'✓':''}</span></button><span class="tt">${esc(o.title)}</span><button class="x" data-tdel="${esc(o.id)}" aria-label="Delete ${esc(o.title)}">×</button></li>`).join('')||'<li class="empty">Nothing here yet.</li>'}</ul>
+  <form data-tadd="${esc(l.id)}"><input type="text" placeholder="Add to ${esc(l.name)}…" autocomplete="off" aria-label="Add to ${esc(l.name)}"><button class="btn alt">Add</button></form>
+  <div class="tlf">${dn?`<button type="button" data-tclear="${esc(l.id)}">Clear ${dn} done</button>`:'<span></span>'}<button type="button" data-tldel="${esc(l.id)}">Delete list</button></div></section>`}).join(''):'<p class="empty">No lists yet. Make one above.</p>';
+}
 function renderAdmin(){
  const pre=ADMIN.map(([id,t,sub,imp])=>({id,title:t,sub,imp,done:!!items[id]?.done,pre:1})),own=all('admin').filter(o=>!o.id.startsWith('adm-')||!ADMIN.some(a=>a[0]===o.id)).filter(o=>o.title).sort((a,b)=>(a.at||0)-(b.at||0));
  const l=[...pre,...own].sort((a,b)=>a.done-b.done);
@@ -860,7 +894,7 @@ function renderBooks(){
  const g={};bs.forEach(b=>(g[b.month]=g[b.month]||[]).push(b));
  $('bookList').innerHTML=Object.keys(g).length?Object.entries(g).map(([m,l])=>`<div class="bm"><h3>${parse(m+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'})}<small>${l.length} book${l.length>1?'s':''}</small></h3>${l.map(b=>`<div class="bk"><span><b>${esc(b.title)}</b></span><span class="stars" aria-label="Rating">${starBtns(b.rating||0,'data-br="'+b.id+'" data-v')}</span><button class="x" data-bdel="${b.id}" aria-label="Delete ${esc(b.title)}">×</button></div>`).join('')}</div>`).join(''):'<p class="empty">No books yet. Add the first one you read this month.</p>';
 }
-function render(){renderBooks();renderMood();renderAdmin();renderPlan();renderSemester();renderHero();renderTasks();renderCal();renderHabits();renderScreen();renderNotes()}
+function render(){renderTodo();renderBooks();renderMood();renderAdmin();renderPlan();renderSemester();renderHero();renderTasks();renderCal();renderHabits();renderScreen();renderNotes()}
 
 /* ---------- events ---------- */
 $('intentForm').onsubmit=e=>{e.preventDefault();$('intent').blur()};
@@ -894,6 +928,13 @@ $('n-ideas').oninput=e=>draft('ideas',{id:'note-ideas',kind:'note',text:e.target
 $('n-grat').oninput=e=>{const d=e.target.dataset.d||sel;draft('grat-'+d,{id:'grat-'+d,kind:'grat',date:d,text:e.target.value})};
 $('moodFaces').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const d=sel,o=items['mood-'+d]||{id:'mood-'+d,kind:'mood',date:d};const v=+b.dataset.m;put({...o,mood:o.mood===v?0:v})};
 $('moodNote').oninput=e=>{const d=e.target.dataset.d||sel,o=items['mood-'+d]||{id:'mood-'+d,kind:'mood',date:d,mood:0};draft('mood-'+d,{...o,note:e.target.value})};
+$('tlForm').onsubmit=e=>{e.preventDefault();const n=$('tlName').value.trim();if(!n)return;const k=tlists().length;put({id:uid(),kind:'tlist',name:n,c:TLC[k%TLC.length],at:Date.now()});$('tlName').value=''};
+$('tdGrid').onsubmit=e=>{const f=e.target.closest('[data-tadd]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;const l=f.dataset.tadd;put({id:uid(),kind:'titem',list:l,title:v,done:false,at:Date.now()});const nf=document.querySelector(`#tdGrid [data-tadd="${CSS.escape(l)}"] input`);if(nf)nf.focus()};
+$('tdGrid').onclick=e=>{const g=k=>e.target.closest('[data-'+k+']');let b;
+ if(b=g('ttog')){const o=items[b.dataset.ttog];if(o)put({...o,done:!o.done})}
+ else if(b=g('tdel')){del(b.dataset.tdel)}
+ else if(b=g('tclear')){const l=b.dataset.tclear;all('titem').filter(o=>o.list===l&&o.done).forEach(o=>{delete items[o.id];send('del',o.id)});cache();render()}
+ else if(b=g('tldel')){const l=b.dataset.tldel,n=all('titem').filter(o=>o.list===l).length;if(!confirm('Delete this list'+(n?' and its '+n+' item'+(n>1?'s':''):'')+'?'))return;all('titem').filter(o=>o.list===l).forEach(o=>{delete items[o.id];send('del',o.id)});if(TL0.some(t=>t[0]===l))put({id:l,kind:'tlist',gone:1});else del(l)}};
 $('admList').onclick=e=>{const c=e.target.closest('[data-adm]');if(c){const id=c.dataset.adm,o=items[id]||{id,kind:'admin'};put({...o,done:!o.done});return}const d=e.target.closest('[data-admdel]');if(d&&confirm('Delete this?'))del(d.dataset.admdel)};
 $('admForm').onsubmit=e=>{e.preventDefault();const t=$('admTitle').value.trim();if(!t)return;put({id:uid(),kind:'admin',title:t,done:false,at:Date.now()});$('admTitle').value=''};
 $('bookMonth').value=today().slice(0,7);
@@ -904,7 +945,7 @@ $('goalForm').onsubmit=e=>{e.preventDefault();const t=$('goalTitle').value.trim(
 $('goals').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const o=items[b.closest('li').dataset.id];if(!o)return;if(b.dataset.a==='gtog')put({...o,done:!o.done});else removed(o,'Goal')};
 $('tWaterBtn').onclick=()=>{const c=items['water-'+today()]?.n||0;const b=document.querySelector('#water [data-w="'+Math.min(8,c+1)+'"]');if(b&&c<8)b.click()};
 const navLinks=[...document.querySelectorAll('nav a')];
-const PAGES=['today','plan','week','habits','grateful','semester','notes','books'];
+const PAGES=['today','todo','plan','week','habits','grateful','semester','notes','books'];
 function showPage(){let p=location.hash.slice(1);if(!PAGES.includes(p))p='today';
  document.querySelectorAll('main [data-page]').forEach(e=>e.hidden=e.dataset.page!==p);
  navLinks.forEach(a=>{const on=a.getAttribute('href')==='#'+p;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch{}}else a.removeAttribute('aria-current')});
@@ -930,7 +971,7 @@ function drawIcon(){const c=document.createElement('canvas');c.width=c.height=25
   let mac=false;try{mac=(await d.os.platform())==='darwin'}catch{}
   if(mac)document.documentElement.classList.add('desk');
   d.window.setOptions(mac?{titleBarStyle:'hiddenInset',dragHeight:30,width:1280,height:860,minWidth:380,minHeight:560}:{width:1280,height:860,minWidth:380,minHeight:560}).catch(()=>{});
-  const nav=[['Today','today','CmdOrCtrl+1'],['Plan','plan','CmdOrCtrl+2'],['Habits','habits','CmdOrCtrl+3'],['Calendar','week','CmdOrCtrl+4'],['Grateful for','grateful','CmdOrCtrl+5'],['Semester','semester','CmdOrCtrl+6'],['Notes','notes','CmdOrCtrl+7'],['Books','books','CmdOrCtrl+8']];
+  const nav=[['Today','today','CmdOrCtrl+1'],['To do','todo','CmdOrCtrl+9'],['Plan','plan','CmdOrCtrl+2'],['Habits','habits','CmdOrCtrl+3'],['Calendar','week','CmdOrCtrl+4'],['Grateful for','grateful','CmdOrCtrl+5'],['Semester','semester','CmdOrCtrl+6'],['Notes','notes','CmdOrCtrl+7'],['Books','books','CmdOrCtrl+8']];
   d.Menu.setApplicationMenu([{role:'editMenu'},
    {label:'View',submenu:[['Day','day','CmdOrCtrl+Shift+D'],['Week','week','CmdOrCtrl+Shift+W'],['Month','month','CmdOrCtrl+Shift+M'],['Year','year','CmdOrCtrl+Shift+Y']].map(([l,v,a])=>({label:l,accelerator:a,click:()=>{setView(v);go('week')}})).concat([{type:'separator'},{label:'Go to today',accelerator:'CmdOrCtrl+T',click:goToday},{label:'Previous',accelerator:'CmdOrCtrl+[',click:()=>step(-1)},{label:'Next',accelerator:'CmdOrCtrl+]',click:()=>step(1)}])},
    {label:'Go',submenu:nav.map(([l,id,a])=>({label:l,accelerator:a,click:()=>go(id)}))}]).catch(()=>{});
