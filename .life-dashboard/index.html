@@ -237,6 +237,7 @@ form.add input[type=text]{flex:1 1 180px}
 .mstate{background:var(--soft);border-radius:6px;padding:14px 16px;font-size:15px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .mhid summary{cursor:pointer;color:var(--mute);font-size:14px;padding:12px 0 4px}
 @media(max-width:560px){.mlist li{grid-template-columns:minmax(0,1fr)}}
+.nextstep{display:grid;gap:2px;background:var(--soft);border-radius:14px;padding:16px 20px;margin-bottom:22px}.nextstep b{font:400 22px/1.2 Fraunces,Georgia,serif}.nextstep span:last-child{font-size:14px;color:var(--mute)}
 .prog{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:28px;align-items:center;padding:6px 0 24px;margin-bottom:22px;border-bottom:1px solid var(--line)}
 .ring{position:relative;width:132px;height:132px}.ring svg{width:100%;height:100%}
 .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -448,7 +449,7 @@ aside #install{background:var(--card);color:var(--ink)}
   <button class="tile" id="tWaterBtn" type="button" aria-label="Add a glass of water"><small class="eb">Water</small><b id="tWater">0</b><span>of 8 glasses · tap to add</span></button>
   <a class="tile" href="#plan"><small class="eb">Next exam</small><b id="tExam">–</b><span id="tExamSub"></span></a>
   <a class="tile" href="#habits"><small class="eb">iPhone screen time</small><b id="tScr">–</b><span id="tScrSub">Weekly average, added on Sundays</span></a>
-  <a class="tile" href="#semester"><small class="eb">Degree</small><b>120<i>/180 EC</i></b><span>Average 7.20</span></a>
+  <a class="tile" href="#semester"><small class="eb">Degree</small><b>120<i>/180 EC</i></b><span>Average 7.20 · next: MSc at RSM</span></a>
  </section>
  <div class="grow2" data-page="today">
   <section class="card gc" id="todayCal"><small class="eb">Schedule</small><h2 id="tcTitle">Today's calendar</h2><ul class="sched" id="sched"></ul></section>
@@ -552,6 +553,7 @@ aside #install{background:var(--card);color:var(--ink)}
    <div class="pstat"><span class="big">7.20</span><span class="meta">Average for judicium, with HRM</span><span class="pnote">Official now: 7.19. With HRM at 7.5 (exam 7.87 × 60% + report 7.50 × 40% = 7.72, rounded to the half) it becomes 7.20.</span><span class="pnote">Plus 12 EC outside the programme: Dutch IV and Italian for Beginners 1.</span></div>
    <div class="pyears" id="pyears"></div>
   </div>
+  <div class="nextstep"><span class="eb">After this degree</span><b>MSc Marketing Management</b><span>Rotterdam School of Management, Erasmus University · conditionally accepted on 14 Dec 2026 🎉</span></div>
   <div class="adm">
    <h3>Admin to do</h3>
    <ul class="admlist" id="admList"></ul>
@@ -834,7 +836,7 @@ function renderSemester(){
  $('keydates').innerHTML=SEMDATES.map(([d,l])=>`<li${d<t?' style="opacity:.5"':''}><b>${short(d)}</b><span>${esc(l)}</span></li>`).join('');
 }
 const MOODS=['😞','😕','😐','🙂','😄'];
-const ADMIN=[['adm-hrm','Email dr. Suhail about the HRM final grade','The exam 7.87 and group report 7.50 are in, but there is no final grade',1],['adm-bol','Ask the Student Desk to register the 30 EC from Bologna','Year 3.2 still shows 0 of 30',1],['adm-mad','Check Public Economics (7 Jan) and Social Norms (13 Jan)','You are in Madrid then: online, or can it move?',1],['adm-exreg','Register for exams and resits in Osiris','Before each registration deadline',0],['adm-grad','Apply for graduation in Osiris','Once all credits are in',0]];
+const ADMIN=[['adm-rsm','Read the RSM conditions in your message center','Conditional offer for MSc Marketing Management: check what you must hand in and by when',1],['adm-rsmok','Accept the RSM offer','Once you know the conditions',0],['adm-hrm','Email dr. Suhail about the HRM final grade','The exam 7.87 and group report 7.50 are in, but there is no final grade',1],['adm-bol','Ask the Student Desk to register the 30 EC from Bologna','Year 3.2 still shows 0 of 30',1],['adm-mad','Check Public Economics (7 Jan) and Social Norms (13 Jan)','You are in Madrid then: online, or can it move?',1],['adm-exreg','Register for exams and resits in Osiris','Before each registration deadline',0],['adm-grad','Apply for graduation in Osiris','Once all credits are in',0]];
 function renderMood(){
  const d=sel,m=items['mood-'+d]||{};
  $('moodFaces').innerHTML=MOODS.map((f,i)=>`<button type="button" class="${m.mood===i+1?'on':''}" data-m="${i+1}" role="radio" aria-checked="${m.mood===i+1}" aria-label="Mood ${i+1} of 5">${f}</button>`).join('');
