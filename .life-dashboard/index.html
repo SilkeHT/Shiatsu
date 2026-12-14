@@ -553,7 +553,7 @@ aside #install{background:var(--card);color:var(--ink)}
    <div class="pstat"><span class="big">7.20</span><span class="meta">Average for judicium, with HRM</span><span class="pnote">Official now: 7.19. With HRM at 7.5 (exam 7.87 × 60% + report 7.50 × 40% = 7.72, rounded to the half) it becomes 7.20.</span><span class="pnote">Plus 12 EC outside the programme: Dutch IV and Italian for Beginners 1.</span></div>
    <div class="pyears" id="pyears"></div>
   </div>
-  <div class="nextstep"><span class="eb">After this degree</span><b>MSc Marketing Management</b><span>Rotterdam School of Management, Erasmus University · conditionally accepted on 14 Dec 2026 🎉</span></div>
+  <div class="nextstep"><span class="eb">After this degree</span><b>MSc Marketing Management</b><span>Rotterdam School of Management, Erasmus University · 2027–2028 · conditionally accepted on 14 Dec 2026 🎉</span></div>
   <div class="adm">
    <h3>Admin to do</h3>
    <ul class="admlist" id="admList"></ul>
@@ -612,6 +612,7 @@ const fmtTime=t=>t||'';
 const REMIND=['Smile.','Slow down.','Accept rest.','Forgive yourself.','Welcome boredom.','Nourish your body.','Spend time in nature.','Drink more water.','Connect with others.','Be still.','Eat slowly.','Put down the phone.','Focus on your breath.','Stretch.','Begin again.','Savour moments.','Learn to say no.','Be open.','Sleep.','Reflect. Breathe.','Enjoy life.','Progress counts, always.','It will all work out.','One day at a time.','Build good habits.','Less screen time.','Healthy mind, healthy body, healthy soul.'];
 const TYPES={cls:['Class','#8fb39a'],exam:['Exam','var(--wine)'],me:['Personal','var(--butter)'],hol:['TiU','#c5ca95'],trip:['Travel','#a2ad59'],job:['Internship','#dddd7b']};
 const EV=[
+['2026-12-28','','RSM: respond to your offer (deadline)','uni'],['2027-08-31','','RSM: diploma and final transcript verified (deadline)','uni'],
 ['2026-12-09','21:00','Videollamada house','me'],['2026-12-10','11:00','Political Behavior','cls'],
 ['2026-12-11','09:00','Political Behavior','cls'],['2026-12-11','11:00','Big Data in Social Science','cls'],['2026-12-11','15:00','Social Norms','cls'],
 ['2026-12-12','14:00','Viewing','me'],
@@ -634,6 +635,7 @@ const calFor=s=>{const dw=parse(s).getDay();const l=SPANS.filter(r=>s>=r[0]&&s<=
  if(s>=JOB&&s<=JOB_END&&dw>=1&&dw<=4)l.push({t:'08:00',title:'Van Geloven · 08:00–16:00',short:'Van Geloven',type:'job',sp:1,st:JOB});
  BDAY.filter(b=>b[0]===s.slice(5)).forEach(b=>l.push({t:'',title:'🎂 '+b[1],type:'bday'}));
  return l.concat(EV.filter(e=>e[0]===s).map(e=>({t:e[1],title:e[2],type:e[3]}))).sort((a,b)=>(a.t||'').localeCompare(b.t||''))};
+const DUE=[['2026-12-28','RSM: respond to your offer'],['2027-08-31','RSM: diploma and final transcript verified']];
 const KEYS=[['2026-12-20','Fly to Madrid'],['2027-01-13','Back from Madrid'],['2027-01-25','Semester 2 starts'],['2027-02-01','First day at Van Geloven'],['2027-06-30','Last day at Van Geloven'],['2027-03-22','Block 3 exams begin'],['2027-05-31','Semester exams begin'],['2027-06-21','Resits begin'],['2027-07-12','Summer break']];
 const G0='2026-12-01',G1='2027-07-18';
 const GANTT=[['Exams',[['2027-03-22','2027-04-04',''],['2027-05-31','2027-06-13','']],'exam'],['Resits',[['2027-06-21','2027-07-11','']],'exam'],['Madrid',[['2026-12-20','2027-01-13','']],'trip'],['Classes',[['2027-01-25','2027-05-16','Teaching']],'cls'],['Internship',[['2027-02-01','2027-06-30','Van Geloven, Mon–Thu 08–16']],'job']];
@@ -819,7 +821,7 @@ function renderPlan(){
  const ms=[];for(let d=parse(G0);ymd(d)<=G1;d=new Date(d.getFullYear(),d.getMonth()+1,1))ms.push(ymd(d));
  $('gantt').innerHTML=`<div class="grow"><span></span><div class="months">${ms.map(m=>`<span style="left:${pc(m)}%">${parse(m).toLocaleDateString(undefined,{month:'short'})}</span>`).join('')}</div></div>`+
   GANTT.map(([l,bars,k])=>`<div class="grow"><span>${l}</span><div class="track">${bars.map(([a,b,txt])=>`<b class="${k}" style="left:${pc(a)}%;width:${pc(b)-pc(a)+.4}%" title="${short(a)} – ${short(b)}">${txt}</b>`).join('')}${now}</div></div>`).join('');
- const list=EV.filter(e=>e[3]==='exam').map(e=>[e[0],e[2]+(e[1]?' at '+e[1]:''),1]).concat(all('event').filter(o=>o.type==='exam').map(o=>[o.date,o.title+(o.time?' at '+o.time:''),1])).concat(KEYS.map(k=>[k[0],k[1],0])).concat(BDAY.map(b=>{const y=+t.slice(0,4);let d=y+'-'+b[0];if(d<t)d=(y+1)+'-'+b[0];return [d,'🎂 '+b[1]+'\'s birthday',0]}).filter(k=>days(t,k[0])<=21)).filter(k=>k[0]>=t).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,7);
+ const list=EV.filter(e=>e[3]==='exam').map(e=>[e[0],e[2]+(e[1]?' at '+e[1]:''),1]).concat(all('event').filter(o=>o.type==='exam').map(o=>[o.date,o.title+(o.time?' at '+o.time:''),1])).concat(DUE.map(k=>[k[0],k[1],1])).concat(KEYS.map(k=>[k[0],k[1],0])).concat(BDAY.map(b=>{const y=+t.slice(0,4);let d=y+'-'+b[0];if(d<t)d=(y+1)+'-'+b[0];return [d,'🎂 '+b[1]+'\'s birthday',0]}).filter(k=>days(t,k[0])<=21)).filter(k=>k[0]>=t).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,7);
  $('next').innerHTML=list.map(([d,l,x])=>`<li class="${x?'x':''}"><b>${inN(days(t,d))}</b><span>${esc(l)}<small>${parse(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></span></li>`).join('');
  const nx=list[0];$('planTitle').textContent=nx?`Coming up: ${nx[1].replace(/ at .*/,'')}, ${days(t,nx[0])===0?'today':days(t,nx[0])===1?'tomorrow':'in '+days(t,nx[0])+' days'}`:'Coming up';
  const [ma,mb]=SPANS[0];
@@ -836,7 +838,7 @@ function renderSemester(){
  $('keydates').innerHTML=SEMDATES.map(([d,l])=>`<li${d<t?' style="opacity:.5"':''}><b>${short(d)}</b><span>${esc(l)}</span></li>`).join('');
 }
 const MOODS=['😞','😕','😐','🙂','😄'];
-const ADMIN=[['adm-rsm','Read the RSM conditions in your message center','Conditional offer for MSc Marketing Management: check what you must hand in and by when',1],['adm-rsmok','Accept the RSM offer','Once you know the conditions',0],['adm-hrm','Email dr. Suhail about the HRM final grade','The exam 7.87 and group report 7.50 are in, but there is no final grade',1],['adm-bol','Ask the Student Desk to register the 30 EC from Bologna','Year 3.2 still shows 0 of 30',1],['adm-mad','Check Public Economics (7 Jan) and Social Norms (13 Jan)','You are in Madrid then: online, or can it move?',1],['adm-exreg','Register for exams and resits in Osiris','Before each registration deadline',0],['adm-grad','Apply for graduation in Osiris','Once all credits are in',0]];
+const ADMIN=[['adm-rsmok','Respond to the RSM offer by 28 Dec','Fill in the offer response form in the RSM message center, or you lose your spot',1],['adm-rsmdoc','Send RSM your diploma and final transcript','RSM must verify them by 31 Aug 2027, so ask TiU for them as soon as you graduate',0],['adm-hrm','Email dr. Suhail about the HRM final grade','The exam 7.87 and group report 7.50 are in, but there is no final grade',1],['adm-bol','Ask the Student Desk to register the 30 EC from Bologna','Year 3.2 still shows 0 of 30',1],['adm-mad','Check Public Economics (7 Jan) and Social Norms (13 Jan)','You are in Madrid then: online, or can it move?',1],['adm-exreg','Register for exams and resits in Osiris','Before each registration deadline',0],['adm-grad','Apply for graduation in Osiris','Once all credits are in',0]];
 function renderMood(){
  const d=sel,m=items['mood-'+d]||{};
  $('moodFaces').innerHTML=MOODS.map((f,i)=>`<button type="button" class="${m.mood===i+1?'on':''}" data-m="${i+1}" role="radio" aria-checked="${m.mood===i+1}" aria-label="Mood ${i+1} of 5">${f}</button>`).join('');
