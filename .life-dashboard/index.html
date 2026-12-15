@@ -426,6 +426,7 @@ aside #install{background:var(--card);color:var(--ink)}
 .tl form{display:flex;gap:6px}.tl form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;background:var(--bg);color:inherit;outline:0}
 .tl .tlf{display:flex;justify-content:space-between;gap:8px;font-size:13px}.tl .tlf button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:560px){.tdnew{width:100%}.tdnew input{flex:1;width:auto}}
+.gtoday{padding:6px 12px;font-size:13px}.ib:disabled{opacity:.3;cursor:default}
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .g7 i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--soft);font-style:normal;font-size:17px}
 .g7 small{font-size:11px;color:var(--mute)}
@@ -556,7 +557,7 @@ aside #install{background:var(--card);color:var(--ink)}
   </section>
 
   <section class="card grat" id="grateful" data-page="grateful">
-   <div class="head"><h2>Grateful for</h2><span class="nav2" id="gratDay"></span></div>
+   <div class="head"><h2>Grateful for</h2><div class="nav2"><button class="btn alt gtoday" id="gratToday" type="button" hidden>Today</button><span id="gratDay"></span><button class="ib" id="gratPrev" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" id="gratNext" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
    <div class="mood"><span class="ml2">How do you feel?</span><div class="faces" id="moodFaces" role="radiogroup" aria-label="Mood"></div></div>
    <input id="moodNote" class="moodnote" type="text" placeholder="One line on why (optional)…" autocomplete="off" aria-label="Mood note">
    <small class="mcap">Your mood, last 4 weeks</small>
@@ -830,7 +831,7 @@ function renderScreen(){
 function renderNotes(){
  {const el=$('n-ideas');if(document.activeElement!==el)el.value=items['note-ideas']?.text||''}
  const ge=$('n-grat');if(document.activeElement!==ge||ge.dataset.d!==sel){ge.value=items['grat-'+sel]?.text||'';ge.dataset.d=sel}
- $('gratDay').textContent=sel===today()?'Today':fmtD(sel,{weekday:'short',day:'numeric',month:'short'});
+ const td=today();$('gratDay').textContent=sel===td?'Today':sel===ymd(addDays(parse(td),-1))?'Yesterday':fmtD(sel,{weekday:'short',day:'numeric',month:'short'});$('gratNext').disabled=sel>=td;$('gratToday').hidden=sel===td;$('n-grat').placeholder=sel===td?'Three small good things from today…':'Three small good things from '+fmtD(sel,{weekday:'long'})+'…';
  const gp=all('grat').filter(o=>o.date!==sel&&(o.text||'').trim()).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
  const old=(items['note-grateful']?.text||'').trim();
  $('gratPast').innerHTML=gp.map(o=>{const m=items['mood-'+o.date];return `<div class="gp"><b>${m&&m.mood?`<span class="mf">${MOODS[m.mood-1]}</span>`:''}${fmtD(o.date,{weekday:'long',day:'numeric',month:'short'})}${m&&m.note?' · '+esc(m.note):''}</b>${esc(o.text)}</div>`}).join('')+(old?`<div class="gp"><b>Earlier note</b>${esc(old)}</div>`:'');
@@ -902,6 +903,9 @@ $('intent').oninput=()=>draft('intent',{id:'intent-'+today(),kind:'intent',date:
 $('taskForm').onsubmit=e=>{e.preventDefault();const t=$('taskTitle').value.trim();if(!t)return;put({id:uid(),kind:'task',title:t,date:sel,time:$('taskTime').value,cat:$('taskCat').value,done:false,star:false,at:Date.now()});$('taskTitle').value='';$('taskTime').value='';$('taskTitle').focus()};
 $('tasks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const o=items[b.closest('li').dataset.id];if(!o)return;
  if(b.dataset.a==='tog')put({...o,done:!o.done});if(b.dataset.a==='star')put({...o,star:!o.star});if(b.dataset.a==='del')removed(o,'Task')};
+$('gratPrev').onclick=()=>{flush();sel=cur=ymd(addDays(parse(sel),-1));render()};
+$('gratNext').onclick=()=>{if(sel>=today())return;flush();sel=cur=ymd(addDays(parse(sel),1));render()};
+$('gratToday').onclick=()=>{flush();sel=cur=today();render()};
 $('prevDay').onclick=()=>{sel=cur=ymd(addDays(parse(sel),-1));render()};
 $('nextDay').onclick=()=>{sel=cur=ymd(addDays(parse(sel),1));render()};
 const step=n=>{const c=parse(cur);cur=ymd(view==='day'?addDays(c,n):view==='week'?addDays(c,7*n):view==='month'?new Date(c.getFullYear(),c.getMonth()+n,1):new Date(c.getFullYear()+n,c.getMonth(),1));renderCal()};
